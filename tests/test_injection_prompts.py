@@ -15,6 +15,11 @@ class TestInjectionPrompts(unittest.TestCase):
         with open(FIXTURES_PATH, "r", encoding="utf-8") as f:
             cls.cases = json.load(f)
 
+    def test_classification_labels_across_all_fixtures(self):
+        for case in self.cases:
+            with self.subTest(case_id=case["id"]):
+                self.assertEqual(analyze_prompt(case["prompt"])[1], case["expected_classification"])
+
     def test_all_fixture_positive_cases(self):
         positive_cases = [c for c in self.cases if c["case_type"] == "positive"]
         for case in positive_cases:

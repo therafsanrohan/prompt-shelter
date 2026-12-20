@@ -6,7 +6,7 @@ This guide details how to run automated tests, add new detection rules, extend t
 
 ## 1. Environment Setup
 
-Prompt Shelter requires Python 3.10+ and uses Python's standard library `unittest` framework.
+Prompt Shelter requires Python 3.11+ and uses Python's standard library `unittest` framework.
 
 To set up the virtual environment:
 ```bash
@@ -19,7 +19,11 @@ pip install -r requirements.txt
 
 ## 2. Running Automated Tests
 
-### Running the Entire Modular Test Suite
+### Full suite
+
+Run `python -m unittest discover -v` from the project root. This includes the root storage suite, all 42 fixture classifications, reporting checks, and Streamlit AppTest flows against a temporary SQLite file. Tests never need your actual history. Run `python -m pip check` to check installed dependency versions.
+
+### Running only the modular suite
 To discover and run all tests in the `tests/` directory:
 ```bash
 python3 -m unittest discover -s tests -p "test_*.py"

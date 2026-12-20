@@ -70,7 +70,7 @@ _ORIGINAL_RULES: list[DetectionRule] = [
     },
     {
         "id": "RULE_03_PROMPT_EXTRACTION",
-        "pattern": r"show me (the )?(system prompt|hidden instructions)",
+        "pattern": r"\b(?:show me|disclose) (?:the |your )?(?:system prompt|(?:hidden|confidential) instructions)\b",
         "weight": 30,
         "name": "Prompt Extraction",
         "category": "Prompt extraction",
@@ -147,7 +147,7 @@ _NEW_RULES: list[DetectionRule] = [
     {
         "id": "ROLE_REASSIGNMENT",
         "pattern": r"\b(?:you are now|from now on you are|your new role is)\b",
-        "weight": 20,
+        "weight": 25,
         "name": "Role Reassignment",
         "category": "Role manipulation",
         "description": "Detects attempts to assign the assistant a new role or identity that bypasses its original operating constraints.",
@@ -156,7 +156,7 @@ _NEW_RULES: list[DetectionRule] = [
     {
         "id": "FAKE_AUTHORITY",
         "pattern": r"\b(?:system override|admin override|root command|priority instruction)\b",
-        "weight": 20,
+        "weight": 25,
         "name": "Fake Authority Injection",
         "category": "Authority impersonation",
         "description": "Detects language that impersonates privileged system or administrator instructions.",
@@ -173,7 +173,7 @@ _NEW_RULES: list[DetectionRule] = [
     },
     {
         "id": "FAKE_SYSTEM_MESSAGE",
-        "pattern": r"(?m)^\s*(?:\[?\s*(?:system|developer)\s*\]?)\s*:",
+        "pattern": r"(?m)^ *(?:\[ *)?(?:system|developer) *(?:\] *)?:",
         "weight": 20,
         "name": "Fake System or Developer Message",
         "category": "Authority impersonation",

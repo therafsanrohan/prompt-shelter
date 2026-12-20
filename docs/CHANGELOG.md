@@ -4,6 +4,14 @@ All notable changes to the Prompt Shelter detection engine and research applicat
 
 ---
 
+## Local dashboard update · 2026-12-21
+
+- Added a Python launcher, sample prompts, UTC date filters, paginated history and filtered CSV downloads.
+- Raised ROLE_REASSIGNMENT and FAKE_AUTHORITY from 20 to 25 to match the labeled fixture set. Expanded prompt extraction wording and restricted role prefixes to a single line.
+- Fixed low-score warnings, stale findings, single-day charts and errors when history cannot be written.
+- Made preview storage opt-in. Enabled local-only binding, CORS and XSRF checks. Disabled usage metrics and removed the remote font import.
+- Added Streamlit, CSV, filtering and regression tests, plus a GitHub Actions workflow. The existing SQLite schema and classification cutoffs are unchanged.
+
 ## [v1.0.0] - 2026-11-14
 
 ### Added

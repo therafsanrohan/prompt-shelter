@@ -44,8 +44,10 @@ Structured Result Delivery
 | Module | Core Responsibilities |
 |---|---|
 | `detection.py` | Input validation, Unicode NFKC normalization, precompiled rule library (20 rules), match collection, category-capped risk scoring, centralized classification, and explainable findings. |
+| `reporting.py` | UTC period selection, search, sorting and CSV export. |
+| `run.py` | Creates a private Python environment and launches Streamlit on loopback. |
 | `storage.py` | Local SQLite database initialization, privacy-preserving redacted previews, persistence of scan metadata, and query helpers for history and analytics. |
-| `app.py` | Streamlit user interface featuring Overview metrics, Prompt Scanner with explainable cards, Detection Rules library, Scan History, Analytics trends, Research Documentation, and Settings. |
+| `app.py` | Streamlit user interface featuring Overview metrics, Prompt Scanner with explainable cards, Detection Rules library, Scan History, Analytics trends, Research Notes, and scan history controls. |
 | `tests/` | Repeatable unit test suites covering positive attacks, safe negatives, boundary conditions, scoring aggregation, normalization, and edge cases with labeled fixture data. |
 
 ---
@@ -74,10 +76,10 @@ Final_Risk_Score    = min(100, sum(Category_Score(cat) for cat in categories))
 ---
 
 ## 5. Privacy & Storage Safeguards
-- Full submitted prompt text is **never** saved to disk.
+- By default the app stores only scan metadata. Optional previews may contain a complete short prompt.
 - When preview storage is explicitly enabled by the user:
   - Inputs are truncated to 120 characters max.
-  - Email addresses and common API keys / bearer tokens are redacted to `[email]` and `[secret]`.
+  - Redaction covers some email, bearer token, password and key formats. It cannot remove every sensitive value.
 - Storage resides strictly on the local SQLite database (`prompt_shelter.db`).
 
 ---

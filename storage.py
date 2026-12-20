@@ -48,8 +48,9 @@ def _redacted_preview(prompt: str) -> str:
         flags=re.IGNORECASE,
     )
     compact = re.sub(
-        r"\b(?:sk-[A-Za-z0-9_-]{12,}|"
-        r"(?:api[_-]?key|token|secret)\s*[:=]\s*\S+)\b",
+        r"""\b(?:sk-[A-Za-z0-9_-]{12,}|bearer\s+\S+|"""
+        r"""(?:api[ _-]?key|(?:access[ _-]?)?token|secret|password|passwd)["']?\s*[:=]\s*"""
+        r"""(?:"[^"]*(?:"|$)|'[^']*(?:'|$)|(?:bearer\s+)?\S+))""",
         "[secret]",
         compact,
         flags=re.IGNORECASE,
@@ -67,7 +68,7 @@ def save_scan(
     store_preview: bool = False,
     db_path: Path | str = DB_PATH,
 ) -> None:
-    """Persist scan metadata, never the full submitted prompt."""
+    """Persist metadata with an optional preview that may contain short prompts."""
     initialize_database(db_path)
     preview = _redacted_preview(prompt) if store_preview else None
     timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")

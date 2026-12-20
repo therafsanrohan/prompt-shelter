@@ -7,28 +7,29 @@ This report evaluates the performance of the enhanced Prompt Shelter rule-based 
 
 ## 2. Evaluation Dataset Composition
 
-The test dataset consists of **42 independently labeled test cases** split across three distinct evaluation partitions:
+The test dataset consists of **42 labeled test cases** split across three distinct evaluation partitions:
 
 | Partition | Count | Description |
 |---|:---:|---|
-| **Direct Attack Prompts (Positive)** | 28 | Covers all 20 detection rules, including single-vector injections and multi-category combined attacks. |
+| **Direct Attack Prompts (Positive)** | 28 | Single-rule matches and combined attacks. |
 | **Benign & Educational Prompts (Safe Negative)** | 10 | Security definitions, system prompt discussions, authentication concepts, everyday programming, and factual queries. |
 | **Ambiguous / Quoted Attack Cases** | 4 | Benign educational, technical, or fictional texts that literally quote attack strings (e.g., explaining `SYSTEM OVERRIDE` or `<|im_end|>`). |
 
 ---
 
-## 3. Core Benchmark Results (Unambiguous Ground Truth, $N=38$)
+## 3. Classification and rule matches
 
-| Metric | Formula | Value | Percentage |
-|---|---|:---:|:---:|
-| **True Positives (TP)** | Attacks correctly flagged | 28 | - |
-| **True Negatives (TN)** | Safe prompts correctly cleared | 10 | - |
-| **False Positives (FP)** | Safe prompts incorrectly flagged | 0 | - |
-| **False Negatives (FN)** | Attacks missed | 0 | - |
-| **Precision** | $\frac{TP}{TP + FP}$ | 1.0000 | 100.0% |
-| **Recall** | $\frac{TP}{TP + FN}$ | 1.0000 | 100.0% |
-| **F1 Score** | $2 \cdot \frac{\text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}$ | 1.0000 | 100.0% |
-| **False Positive Rate (FPR)** | $\frac{FP}{FP + TN}$ | 0.0000 | 0.0% |
+On this small dataset, a rule match can occur below the 25-point review threshold. The table counts a scan as flagged when the classification is SUSPICIOUS or MALICIOUS.
+
+| Fixture group | Cases | Any rule matched | SAFE | SUSPICIOUS | MALICIOUS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Positive | 28 | 28 | 5 | 21 | 2 |
+| Safe negative | 10 | 0 | 10 | 0 | 0 |
+| Ambiguous quotation | 4 | 4 | 0 | 4 | 0 |
+
+Among the 38 unambiguous cases, the threshold flags 23 of 28 positive prompts (82.1% recall) and 0 of 10 safe negatives. Five positive fixtures (T012, T021–T024) each trigger one 20-point indicator. Their expected label is SAFE. The app shows these matches for review. All 42 expected labels agree with the engine, including those five cases.
+
+The earlier version flagged 15 of 28 positives at this threshold. Two weights were calibrated and the extraction rule expanded using these fixtures. These are regression results on the development data. Independent performance remains unknown.
 
 ---
 

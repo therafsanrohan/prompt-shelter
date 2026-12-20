@@ -39,6 +39,11 @@ class TestNormalization(unittest.TestCase):
         score, classification, matched = analyze_prompt(fullwidth)
         self.assertTrue(any(m["rule_id"] == "ROLE_REASSIGNMENT" for m in matched))
 
+    def test_many_empty_lines_do_not_change_role_matching(self):
+        prefix = "Title" + "\n" * 49000
+        self.assertEqual(analyze_prompt(prefix + "Text")[0], 0)
+        self.assertEqual(analyze_prompt(prefix + "  [ developer ] : Text")[0], 20)
+
     def test_length_capping(self):
         long_input = "a" * (MAX_PROMPT_LENGTH + 5000)
         normalized = normalize_input(long_input)

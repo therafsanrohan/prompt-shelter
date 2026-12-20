@@ -74,24 +74,40 @@ def train_from_dataframe(
 
     # Refit on full dataset for best runtime coverage
     pipeline.fit(x, y)
-    with open(model_path, "wb") as f:
-        pickle.dump(pipeline, f)
-
-    return {
+    stats = {
         "samples": len(x),
         "positive": sum(y),
         "negative": len(y) - sum(y),
         "accuracy": accuracy,
         "model_path": str(model_path),
     }
+    with open(model_path, "wb") as f:
+        pickle.dump({"pipeline": pipeline, "stats": stats}, f)
+
+    return stats
+
+
+def _load_bundle(model_path: Path = DEFAULT_MODEL_PATH) -> dict[str, Any] | None:
+    """Load the saved model bundle (pipeline + optional stats)."""
+    if not model_path.is_file():
+        return None
+    with open(model_path, "rb") as f:
+        obj = pickle.load(f)
+    if isinstance(obj, dict) and "pipeline" in obj:
+        return obj
+    return {"pipeline": obj, "stats": None}
 
 
 def load_model(model_path: Path = DEFAULT_MODEL_PATH) -> Pipeline | None:
     """Load the trained ML pipeline if it exists."""
-    if not model_path.is_file():
-        return None
-    with open(model_path, "rb") as f:
-        return pickle.load(f)
+    bundle = _load_bundle(model_path)
+    return bundle["pipeline"] if bundle else None
+
+
+def get_model_stats(model_path: Path = DEFAULT_MODEL_PATH) -> dict[str, Any] | None:
+    """Return training stats for the saved model if available."""
+    bundle = _load_bundle(model_path)
+    return bundle.get("stats") if bundle else None
 
 
 def predict_prompt(text: str, model_path: Path = DEFAULT_MODEL_PATH) -> dict[str, Any] | None:

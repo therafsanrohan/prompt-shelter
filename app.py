@@ -13,7 +13,7 @@ import streamlit as st
 from detection import MAX_PROMPT_LENGTH, RULES, analyze_prompt
 from reporting import export_csv, filter_scans, scan_time
 from storage import ScanRecord, clear_scans, get_scans, save_scan
-from ml_model import DEFAULT_DATASET_PATH, DEFAULT_MODEL_PATH, predict_prompt, train_from_dataframe
+from ml_model import DEFAULT_DATASET_PATH, DEFAULT_MODEL_PATH, get_model_stats, predict_prompt, train_from_dataframe
 
 st.set_page_config(
     page_title="Prompt Shelter | Prompt Inspection",
@@ -1330,7 +1330,16 @@ elif selected_route == "Model Training":
     )
 
     if DEFAULT_MODEL_PATH.is_file():
-        st.success("Trained ML model is active and will run alongside the rule engine in Prompt Scanner.")
+        active_stats = get_model_stats()
+        if active_stats:
+            acc_txt = f"{active_stats['accuracy']:.1%}" if active_stats.get("accuracy") is not None else "N/A"
+            st.success(
+                f"Active ML model trained on {active_stats['samples']:,} samples "
+                f"({active_stats['positive']:,} malicious, {active_stats['negative']:,} safe). "
+                f"Validation accuracy: {acc_txt}."
+            )
+        else:
+            st.success("Trained ML model is active and will run alongside the rule engine in Prompt Scanner.")
     else:
         st.info("No ML model trained yet. Train using the starter dataset or upload your own CSV below.")
 

@@ -13,6 +13,7 @@ import streamlit as st
 from detection import MAX_PROMPT_LENGTH, RULES, analyze_prompt
 from reporting import export_csv, filter_scans, scan_time
 from storage import ScanRecord, clear_scans, get_scans, save_scan
+from ml_model import DEFAULT_DATASET_PATH, DEFAULT_MODEL_PATH, predict_prompt, train_from_dataframe
 
 st.set_page_config(
     page_title="Prompt Shelter | Prompt Inspection",
@@ -26,6 +27,7 @@ NAV_PAGES = [
     "Detection Rules",
     "Scan History",
     "Analytics",
+    "Model Training",
     "Research Notes",
 ]
 
@@ -578,6 +580,10 @@ with st.sidebar:
         label_visibility="collapsed",
     )
 
+    ml_active = DEFAULT_MODEL_PATH.is_file()
+    engine_badge = f"{len(RULES)} Rules + ML" if ml_active else f"{len(RULES)} Rules"
+    engine_sub = "Local rule + ML engine" if ml_active else "Local rule engine"
+
     st.html(
         f"""
         <div style="margin-top:auto;padding-top:24px;border-top:1px solid #E5E7EB;font-size:11.5px;color:#64748B;">
@@ -587,9 +593,9 @@ with st.sidebar:
                     <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#16A34A;box-shadow:0 0 0 2px #DCFCE7;"></span>
                     Operational
                 </span>
-                <span style="color:#2563EB;font-weight:600;font-size:11px;">{len(RULES)} Rules</span>
+                <span style="color:#2563EB;font-weight:600;font-size:11px;">{engine_badge}</span>
             </div>
-            <div style="color:#94A3B8;font-size:11px;padding:0 2px;">Local rule engine</div>
+            <div style="color:#94A3B8;font-size:11px;padding:0 2px;">{engine_sub}</div>
         </div>
         """
     )
@@ -928,10 +934,12 @@ elif selected_route == "Prompt Scanner":
                 except sqlite3.Error:
                     st.warning("Analysis completed, but the result could not be saved to history.")
 
+                ml_res = predict_prompt(prompt)
                 st.session_state["last_result"] = {
                     "score": score,
                     "classification": classification,
                     "matched": matched,
+                    "ml": ml_res,
                 }
 
     res = st.session_state.get("last_result")
@@ -939,6 +947,12 @@ elif selected_route == "Prompt Scanner":
         res_score = res["score"]
         res_class = res["classification"]
         res_matched = res["matched"]
+        res_ml = res.get("ml")
+        if res_ml:
+            st.info(
+                f"ML Model Prediction: **{res_ml['ml_label']}** "
+                f"(ML Risk Score: **{res_ml['ml_score']} / 100**)"
+            )
         matched_cats = sorted(list({item["category"] for item in res_matched}))
 
         st.markdown(
@@ -1305,6 +1319,52 @@ elif selected_route == "Research Notes":
             - **Layered Defense:** Rule-based scanners must be deployed as an initial edge inspection layer alongside system prompt isolation, output encoding, and model alignment.
             """
         )
+
+
+elif selected_route == "Model Training":
+    render_page_header("Model Training (ML)")
+    st.markdown(
+        "Train a local TF-IDF + Logistic Regression model on a CSV dataset "
+        "(`text` and `label` columns, where `label` is `SAFE`/`MALICIOUS` or `0`/`1`)."
+    )
+
+    if DEFAULT_MODEL_PATH.is_file():
+        st.success("Trained ML model is active and will run alongside the rule engine in Prompt Scanner.")
+    else:
+        st.info("No ML model trained yet. Train using the starter dataset or upload your own CSV below.")
+
+    uploaded = st.file_uploader("Upload training CSV (optional)", type=["csv"])
+    col_train_1, col_train_2 = st.columns(2)
+    with col_train_1:
+        train_uploaded = st.button("Train on Uploaded CSV", type="primary", disabled=uploaded is None)
+    with col_train_2:
+        train_starter = st.button("Train on Starter Dataset")
+
+    if train_uploaded and uploaded is not None:
+        try:
+            df_up = pd.read_csv(uploaded)
+            stats = train_from_dataframe(df_up)
+            acc_txt = f"{stats['accuracy']:.1%}" if stats["accuracy"] is not None else "N/A (small dataset)"
+            st.success(
+                f"Model trained on {stats['samples']} samples "
+                f"({stats['positive']} malicious, {stats['negative']} safe). "
+                f"Validation accuracy: {acc_txt}"
+            )
+        except Exception as exc:
+            st.error(f"Training failed: {exc}")
+
+    if train_starter:
+        try:
+            df_start = pd.read_csv(DEFAULT_DATASET_PATH)
+            stats = train_from_dataframe(df_start)
+            acc_txt = f"{stats['accuracy']:.1%}" if stats["accuracy"] is not None else "N/A"
+            st.success(
+                f"Model trained on {stats['samples']} starter samples "
+                f"({stats['positive']} malicious, {stats['negative']} safe). "
+                f"Validation accuracy: {acc_txt}"
+            )
+        except Exception as exc:
+            st.error(f"Training failed: {exc}")
 
 
 st.markdown(

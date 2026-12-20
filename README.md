@@ -42,6 +42,22 @@ On Windows, use `.venv\Scripts\python.exe` instead of `.venv/bin/python`.
 - SQLite stores time in UTC, score, label, and matched rule names in `prompt_shelter.db`. Opt-in previews are limited to 120 characters and redaction is partial. Avoid sensitive inputs.
 - The server listens on `127.0.0.1` by default with no login or user isolation. Keep it local.
 
+## System Architecture
+
+Prompt Shelter runs a dual-layer local inspection pipeline:
+
+```mermaid
+flowchart LR
+    A[User Prompt] --> B[Text Normalization]
+    B --> C[Rule Engine - 20 Rules]
+    B --> D[ML Classifier - TF-IDF + Logistic Regression]
+    C --> E[Category-Capped Score 0-100]
+    D --> F[ML Risk Score 0-100]
+    E --> G[Evaluation Findings UI]
+    F --> G
+    G --> H[(SQLite - prompt_shelter.db)]
+```
+
 ## Development
 
 Run these commands from the project root in an activated virtual environment:

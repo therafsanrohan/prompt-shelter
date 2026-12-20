@@ -1316,6 +1316,7 @@ elif selected_route == "Research Notes":
             - **No Semantic Intent Inference:** Regex rules execute syntactic pattern matching. They cannot distinguish between malicious instruction overrides and educational papers quoting attack vectors.
             - **Encoding Evasion:** Adversaries utilizing character insertion, Leetspeak, base64 encoding, or non-English prompts can bypass static lexical filters.
             - **Heuristic Indicators:** Scores represent detection heuristics, not mathematical guarantees of prompt safety.
+            - **Local ML Classifier:** When trained via **Model Training**, a local TF-IDF + Logistic Regression model (`ml_model.py`) runs alongside the rule engine. Its accuracy depends on the training dataset.
             - **Layered Defense:** Rule-based scanners must be deployed as an initial edge inspection layer alongside system prompt isolation, output encoding, and model alignment.
             """
         )
